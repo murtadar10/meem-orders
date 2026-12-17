@@ -294,3 +294,19 @@ create policy designs_read on storage.objects for select to authenticated
 create policy designs_owner_delete on storage.objects for delete to authenticated
   using (bucket_id = 'designs' and ((select public.my_role()) = 'owner'
          or (storage.foldername(name))[1] = (select auth.uid())::text));
+
+-- migration product_catalog_images: one product catalogue shared with the future customer app
+alter table public.products
+  add column description text,
+  add column category text,
+  add column image_path text,
+  add column show_in_store boolean not null default true,
+  add column sort_order int not null default 0;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('products', 'products', true, 5242880, array['image/jpeg','image/png','image/webp']);
+create policy products_img_owner_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'products' and (select public.my_role()) = 'owner');
+create policy products_img_owner_update on storage.objects for update to authenticated
+  using (bucket_id = 'products' and (select public.my_role()) = 'owner');
+create policy products_img_owner_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'products' and (select public.my_role()) = 'owner');
