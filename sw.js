@@ -1,5 +1,5 @@
 // Keeps the app shell available; always tries the network first so updates show at once.
-const CACHE = 'meem-orders-v2';
+const CACHE = 'meem-orders-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo-full.png', 'logo-mark.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
