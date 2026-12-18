@@ -314,7 +314,7 @@ async function resize(file, max, type, q) {
 async function uploadFiles(files) {
   const paths = [];
   for (const f0 of files) {
-    if (f0.size > 20 * 1024 * 1024) { toast(`الملف «${f0.name}» أكبر من 20 ميغابايت`); await removeUploaded(paths); return null; }
+    if (f0.size > 10 * 1024 * 1024) { toast(`الملف «${f0.name}» أكبر من 10 ميغابايت`); await removeUploaded(paths); return null; }
     const f = await prepDesign(f0);
     const ext = ((f.name || '').split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     const path = `${S.me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;

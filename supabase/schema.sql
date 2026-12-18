@@ -310,3 +310,6 @@ create policy products_img_owner_update on storage.objects for update to authent
   using (bucket_id = 'products' and (select public.my_role()) = 'owner');
 create policy products_img_owner_delete on storage.objects for delete to authenticated
   using (bucket_id = 'products' and (select public.my_role()) = 'owner');
+
+-- migration test_report_fixes: checked settlement, shipment number, page owners see all pictures on their orders
+-- (see settle_page_checked, set_waseet and policy designs_read_own_orders in the database)
