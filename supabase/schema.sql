@@ -312,4 +312,46 @@ create policy products_img_owner_delete on storage.objects for delete to authent
   using (bucket_id = 'products' and (select public.my_role()) = 'owner');
 
 -- migration test_report_fixes: checked settlement, shipment number, page owners see all pictures on their orders
--- (see settle_page_checked, set_waseet and policy designs_read_own_orders in the database)
+create or replace function public.settle_page_checked(p uuid, p_expected numeric, p_note text default null)
+returns numeric language plpgsql security definer set search_path = public as $$
+declare total numeric; n int; sid bigint;
+begin
+  if public.my_role() is distinct from 'owner' then raise exception 'غير مسموح'; end if;
+  select coalesce(sum(public.order_entry(o)), 0), count(*) into total, n
+    from public.orders o
+   where o.page_id = p and o.source = 'page' and o.settlement_id is null and o.status in ('delivered','returned');
+  if n = 0 then raise exception 'لا توجد طلبات مُسلَّمة أو مرتجعة لتسويتها'; end if;
+  if total <> p_expected then raise exception 'تغيّر الرصيد منذ فتحت الشاشة، فراجع المبلغ الجديد وأكّده'; end if;
+  insert into public.settlements(page_id, amount, orders_count, note) values (p, total, n, p_note) returning id into sid;
+  perform set_config('meem.sys', 'on', true);
+  update public.orders set settlement_id = sid
+   where page_id = p and source = 'page' and settlement_id is null and status in ('delivered','returned');
+  perform set_config('meem.sys', 'off', true);
+  return total;
+end $$;
+revoke execute on function public.settle_page_checked(uuid, numeric, text) from public, anon;
+grant execute on function public.settle_page_checked(uuid, numeric, text) to authenticated;
+
+create or replace function public.set_waseet(p_id bigint, p_waseet text)
+returns void language plpgsql security definer set search_path = public as $$
+declare r text := public.my_role();
+begin
+  if r = 'worker' then
+    if not exists (select 1 from public.orders where id = p_id and worker_id = auth.uid()
+                   and status not in ('delivered','cancelled','returned')) then
+      raise exception 'الطلب ليس مسنداً إليك';
+    end if;
+  elsif r is distinct from 'owner' then
+    raise exception 'غير مسموح';
+  end if;
+  perform set_config('meem.sys', 'on', true);
+  update public.orders set waseet_no = nullif(trim(p_waseet), '') where id = p_id;
+  perform set_config('meem.sys', 'off', true);
+end $$;
+revoke execute on function public.set_waseet(bigint, text) from public, anon;
+grant execute on function public.set_waseet(bigint, text) to authenticated;
+
+create policy designs_read_own_orders on storage.objects for select to authenticated
+  using (bucket_id = 'designs' and exists (
+    select 1 from public.orders o
+    where o.page_id = (select auth.uid()) and storage.objects.name = any(o.design_paths)));
