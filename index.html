@@ -255,7 +255,7 @@ async function loadMe() {
   if (error) return showFail(error, loadMe);
   if (!me || !me.active) { await sb.auth.signOut(); toast('هذا الحساب موقوف'); return showLogin(); }
   S.me = me;
-  $('#who').textContent = me.role === 'page' ? (me.page_name || me.name) : `${me.name} · ${{ owner: 'المالك', worker: 'عامل' }[me.role]}`;
+  $('#who').textContent = me.role === 'page' ? (me.page_name || me.name) : `${me.name} · ${{ owner: 'المالك', worker: 'موظف' }[me.role]}`;
   $('#logout').hidden = false;
   $('#logout').onclick = async () => { await sb.auth.signOut(); S.me = null; showLogin(); };
   const tabs = {
@@ -384,7 +384,7 @@ async function ownerDetail(id) {
     <div class="card"><div class="row sp">${pill(o.status)}<span class="muted">${fmtFull(o.created_at)}</span></div>
       <label>تغيير الحالة (يحفظ تعديلاتك أيضاً)</label><div class="chips wrap">${Object.keys(STATUS).map(s => `<button data-st="${s}" class="${o.status === s ? 'on' : ''}" ${locked ? 'disabled' : ''}>${STATUS[s]}</button>`).join('')}</div>
       ${locked ? '<div class="muted">هذا الطلب دخل في تسوية، فلا تتغير حالته ولا مبالغه.</div>' : ''}
-      <label>العامل المسؤول</label><select id="dw">${opt('', 'بلا عامل', o.worker_id)}${workers.map(w => opt(w.id, w.name + (w.active ? '' : ' (موقوف)'), o.worker_id)).join('')}</select>
+      <label>الموظف المسؤول</label><select id="dw">${opt('', 'بلا موظف', o.worker_id)}${workers.map(w => opt(w.id, w.name + (w.active ? '' : ' (موقوف)'), o.worker_id)).join('')}</select>
     </div>
     <div class="card"><h3>الطلب</h3>
       <div class="grid2"><div><label>من</label><select id="dsrc" ${locked ? 'disabled' : ''}>${opt('shop', 'المطبعة', o.source)}${opt('page', 'صفحة', o.source)}</select></div>
@@ -503,7 +503,7 @@ function newOrder() {
   app.innerHTML = `<h2>طلب جديد</h2>
     ${owner ? `<div class="card"><div class="grid2"><div><label>الطلب من</label><select id="nsrc"><option value="shop">المطبعة</option><option value="page">صفحة</option></select></div>
       <div><label>الصفحة</label><select id="npage" disabled><option value="">—</option>${pages.map(p => `<option value="${p.id}">${esc(p.page_name || p.name)}</option>`).join('')}</select></div></div>
-      <label>العامل المسؤول</label><select id="nw"><option value="">بلا عامل</option>${workers.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>` : ''}
+      <label>الموظف المسؤول</label><select id="nw"><option value="">بلا موظف</option>${workers.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>` : ''}
     <div class="card"><h3>القطعة</h3>
       <label>المنتج ${owner ? '(اختياري)' : ''}</label><select id="nprod"><option value="">${owner ? 'قطعة خاصة' : 'اختر المنتج'}</option>${prods.map(p => `<option value="${p.id}">${esc(p.category ? p.category + ' · ' : '')}${esc(p.name)}</option>`).join('')}</select>
       <div class="pprev" id="nprev" hidden></div>
@@ -640,7 +640,7 @@ async function ownerMoney() {
 async function ownerSettings() {
   app.innerHTML = '<div class="empty">جارٍ التحميل…</div>';
   if (!(await loadRefs())) return;
-  const roleName = { owner: 'المالك', worker: 'عامل', page: 'صاحب صفحة' };
+  const roleName = { owner: 'المالك', worker: 'موظف', page: 'صاحب صفحة' };
   app.innerHTML = `<div class="card"><h3>أجرة التوصيل الافتراضية</h3><div class="row nowrap">${numInput('sfee', S.fee, 'style="flex:1"')}<button id="sfeeb">حفظ</button></div></div>
     <div class="card"><div class="row sp"><h3>المنتجات وأسعارها</h3><button class="primary" id="padd">+ منتج</button></div>
       <div class="muted">سعر الصفحة هو ما تأخذه ميم من صاحب الصفحة عن القطعة الواحدة.</div>
@@ -708,7 +708,7 @@ function productSheet(p) {
 function userSheet(u) {
   if (!u) {
     openSheet(`${sheetHead('مستخدم جديد')}
-      <div class="card"><label>النوع</label><select id="ur"><option value="page">صاحب صفحة</option><option value="worker">عامل في المطبعة</option></select>
+      <div class="card"><label>النوع</label><select id="ur"><option value="page">صاحب صفحة</option><option value="worker">موظف في المطبعة</option></select>
       <label>الاسم</label><input id="un">
       <div id="upgBox"><label>اسم الصفحة</label><input id="upg"></div>
       <label>الهاتف</label><input id="uph" inputmode="tel" dir="ltr">
